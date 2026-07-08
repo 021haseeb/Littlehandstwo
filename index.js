@@ -42,29 +42,78 @@ document.addEventListener("DOMContentLoaded",()=>{
   window.addEventListener('scroll', onScrollNav, { passive: true });
 
   // -------- Mobile Menu --------
-  const hamburger = $('.hamburger');
-  const mobileMenu = $('#mobileMenu');
+ // -------- Mobile Menu --------
+const hamburger = $('.hamburger');
+const mobileMenu = $('#mobileMenu');
 
-  const setExpanded = (expanded) => {
-    if (!hamburger || !mobileMenu) return;
-    hamburger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    mobileMenu.hidden = !expanded;
-  };
+const setExpanded = (expanded) => {
+  if (!hamburger || !mobileMenu) return;
 
-  hamburger?.addEventListener('click', () => {
-    const expanded = hamburger.getAttribute('aria-expanded') !== 'true';
-    setExpanded(expanded);
+  hamburger.setAttribute(
+    'aria-expanded',
+    expanded ? 'true' : 'false'
+  );
+
+  mobileMenu.hidden = !expanded;
+
+  document.body.classList.toggle(
+    "menu-open",
+    expanded
+  );
+};
+
+
+// Hamburger click
+hamburger?.addEventListener('click', (e) => {
+
+  e.stopPropagation();
+
+  const isOpen =
+    hamburger.getAttribute('aria-expanded') === 'true';
+
+  setExpanded(!isOpen);
+
+});
+
+
+// Click outside close
+document.addEventListener('click',(e)=>{
+
+  if(
+    !mobileMenu.hidden &&
+    !mobileMenu.contains(e.target) &&
+    !hamburger.contains(e.target)
+  ){
+    setExpanded(false);
+  }
+
+});
+
+
+// Close menu when clicking link
+$$('#mobileMenu .mobile-link').forEach(a=>{
+  a.addEventListener('click',()=>{
+    setExpanded(false);
   });
+});
 
-  // Close menu when clicking link
-  $$('#mobileMenu .mobile-link').forEach(a => {
-    a.addEventListener('click', () => setExpanded(false));
-  });
 
-  // Close on escape
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') setExpanded(false);
-  });
+// Escape close
+document.addEventListener('keydown',(e)=>{
+  if(e.key === "Escape"){
+    setExpanded(false);
+  }
+});
+
+
+// Mobile browser back button
+window.addEventListener('popstate',()=>{
+
+  if(!mobileMenu.hidden){
+    setExpanded(false);
+  }
+
+});
 
   // -------- Smooth Scroll (enhanced) --------
   document.addEventListener('click', (e) => {
